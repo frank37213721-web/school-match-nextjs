@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ClipboardList,
   GraduationCap,
+  KeyRound,
   Mail,
   Pencil,
   Save,
@@ -20,7 +21,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { adminUpdateSchoolProfile, deleteSchoolCascade } from "@/actions/admin";
+import { adminResetSchoolPassword, adminUpdateSchoolProfile, deleteSchoolCascade } from "@/actions/admin";
 import { toast } from "@/lib/toast";
 
 const DISTRICTS = ["", "北一區", "北二區", "北三區", "中區", "南區", "其他"] as const;
@@ -108,6 +109,7 @@ function SchoolRowItem({ school }: { school: SchoolRow }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [pending, startTransition] = useTransition();
 
   function handleDelete() {
@@ -142,6 +144,8 @@ function SchoolRowItem({ school }: { school: SchoolRow }) {
             router.refresh();
           }}
         />
+      ) : resetting ? (
+        <SchoolResetPasswordForm school={school} onCancel={() => setResetting(false)} />
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 px-4 pb-4 text-sm sm:grid-cols-2">
@@ -206,6 +210,10 @@ function SchoolRowItem({ school }: { school: SchoolRow }) {
                 <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
                   <Pencil className="size-4" />
                   編輯基本資訊
+                </Button>
+                <Button size="sm" variant="secondary" onClick={() => setResetting(true)}>
+                  <KeyRound className="size-4" />
+                  重設密碼
                 </Button>
                 <Button size="sm" variant="destructive" onClick={() => setConfirming(true)}>
                   <Trash2 className="size-4" />
@@ -344,6 +352,95 @@ function SchoolEditForm({
         <Button type="submit" size="sm" disabled={pending}>
           <Save className="size-4" />
           儲存
+        </Button>
+        <Button type="button" size="sm" variant="secondary" onClick={onCancel} disabled={pending}>
+          <X className="size-4" />
+          取消
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function isValidPassword(pw: string) {
+  return pw.length >= 8 && /[A-Za-z]/.test(pw) && /[0-9]/.test(pw);
+}
+
+function SchoolResetPasswordForm({ school, onCancel }: { school: SchoolRow; onCancel: () => void }) {
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!isValidPassword(newPassword)) {
+      setError("密碼至少 8 碼，且須同時包含英文字母與數字。");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError("兩次輸入的密碼不一致。");
+      return;
+    }
+    startTransition(async () => {
+      const result = await adminResetSchoolPassword(school.id, newPassword);
+      if (!result.ok) {
+        setError(result.error);
+        toast.error(result.error, "重設失敗");
+        return;
+      }
+      toast.success(`「${school.name}」的密碼已重設。請將新密碼告知該校承辦人。`, "已重設");
+      setDone(true);
+    });
+  }
+
+  if (done) {
+    return (
+      <div className="flex flex-col gap-3 border-t border-border px-4 py-4 text-sm">
+        <p className="text-status-open">
+          ✅ 密碼已重設為：<span className="font-mono font-semibold">{newPassword}</span>
+        </p>
+        <p className="text-muted-foreground">請自行告知「{school.name}」承辦人這組新密碼。</p>
+        <Button type="button" size="sm" variant="secondary" className="w-fit" onClick={onCancel}>
+          關閉
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4 border-t border-border px-4 py-4 text-sm">
+      <p className="text-muted-foreground">
+        直接為「{school.name}」設定一組新密碼，設定後請自行告知該校承辦人。
+      </p>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label>新密碼</Label>
+          <Input
+            type="text"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            placeholder="至少 8 碼，含英文字母與數字"
+            required
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label>確認新密碼</Label>
+          <Input
+            type="text"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            required
+          />
+        </div>
+      </div>
+      {error && <p className="text-sm text-destructive">{error}</p>}
+      <div className="flex items-center gap-2">
+        <Button type="submit" size="sm" disabled={pending}>
+          <KeyRound className="size-4" />
+          {pending ? "重設中…" : "確認重設密碼"}
         </Button>
         <Button type="button" size="sm" variant="secondary" onClick={onCancel} disabled={pending}>
           <X className="size-4" />

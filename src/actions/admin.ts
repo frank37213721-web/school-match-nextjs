@@ -1,14 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { courses, matches, schoolRegistry, schools } from "@/db/schema";
 import { getLobbyCourses } from "@/db/queries/courses";
 import { getAllMatchesDetailed } from "@/db/queries/matches";
 import { getAllRegistry } from "@/db/queries/registry";
-import { getSchoolByName, getSchoolByPhone } from "@/db/queries/schools";
+import { getSchoolById, getSchoolByName, getSchoolByPhone, getSchoolByRegistrantEmail } from "@/db/queries/schools";
 import { requireRole } from "@/lib/auth";
 import {
   buildCoursesWorkbookBuffer,
@@ -56,6 +56,29 @@ export async function deleteSchoolCascade(schoolId: string): Promise<DeleteSchoo
       ? "學校資料已刪除，但登入帳號未能完全移除，如果該校無法用同一組 Email 重新註冊，請聯絡工程師處理。"
       : undefined,
   };
+}
+
+export async function adminResetSchoolPassword(
+  schoolId: string,
+  newPassword: string
+): Promise<ActionResult> {
+  await requireRole(["SiteAdmin"]);
+
+  const parsed = passwordSchema.safeParse(newPassword);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "密碼格式不正確。" };
+  }
+
+  // Unlike the anonymous "forgot password" flow (which has no admin session
+  // and must go through auth.resetPassword instead), this is called by an
+  // authenticated SiteAdmin, so the admin API works as intended here.
+  const { error } = await auth.admin.setUserPassword({ userId: schoolId, newPassword: parsed.data });
+  if (error) {
+    console.error("[adminResetSchoolPassword] failed:", schoolId, error);
+    return { ok: false, error: "重設密碼失敗，請稍後再試。" };
+  }
+
+  return { ok: true };
 }
 
 const createAdminSchema = z.object({
@@ -357,21 +380,46 @@ export async function adminUpdateSchoolProfile(
     return { ok: false, error: "此電話號碼已被其他學校使用。" };
   }
 
-  await db
-    .update(schools)
-    .set({
-      name: data.name,
-      district: (data.district || null) as (typeof schools.$inferInsert)["district"] | undefined,
-      phone: data.phone,
-      registrantName: data.registrantName,
-      registrantExtension: data.registrantExtension || null,
-      registrantEmail: data.registrantEmail,
-      academicDirectorEmail: data.academicDirectorEmail || null,
-      principalEmail: data.principalEmail || null,
-      isHost: data.isHost,
-      isPartner: data.isPartner,
-    })
-    .where(eq(schools.id, schoolId));
+  const existing = await getSchoolById(schoolId);
+  if (!existing) return { ok: false, error: "找不到此學校。" };
+
+  // registrantEmail is also the school's actual Neon Auth login email — see
+  // the same sync logic in updateSchoolProfile (self-service) for why this
+  // can't just be a plain column update.
+  const emailChanged = data.registrantEmail !== existing.registrantEmail;
+  if (emailChanged) {
+    const existingByEmail = await getSchoolByRegistrantEmail(data.registrantEmail);
+    if (existingByEmail && existingByEmail.id !== schoolId) {
+      return { ok: false, error: "此 Email 已被其他學校使用。" };
+    }
+    await db.execute(sql`UPDATE neon_auth."user" SET email = ${data.registrantEmail} WHERE id = ${schoolId}`);
+  }
+
+  try {
+    await db
+      .update(schools)
+      .set({
+        name: data.name,
+        district: (data.district || null) as (typeof schools.$inferInsert)["district"] | undefined,
+        phone: data.phone,
+        registrantName: data.registrantName,
+        registrantExtension: data.registrantExtension || null,
+        registrantEmail: data.registrantEmail,
+        academicDirectorEmail: data.academicDirectorEmail || null,
+        principalEmail: data.principalEmail || null,
+        isHost: data.isHost,
+        isPartner: data.isPartner,
+      })
+      .where(eq(schools.id, schoolId));
+  } catch (err) {
+    if (emailChanged) {
+      await db
+        .execute(sql`UPDATE neon_auth."user" SET email = ${existing.registrantEmail} WHERE id = ${schoolId}`)
+        .catch(() => {});
+    }
+    console.error("[adminUpdateSchoolProfile] failed to save:", err);
+    return { ok: false, error: "更新失敗，請稍後再試一次。" };
+  }
 
   revalidatePath("/admin");
   return { ok: true };
