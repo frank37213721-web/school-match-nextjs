@@ -5,7 +5,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { courses, courseTimeSlots, matches, schools } from "@/db/schema";
-import { getCourseById } from "@/db/queries/courses";
+import { getCourseById, getCoursesForSchool } from "@/db/queries/courses";
 import { countActiveMatchesForCourse } from "@/db/queries/matches";
 import { requireCourseHost, requireUser } from "@/lib/auth";
 import { deleteCoursePlanPdf, uploadCoursePlanPdf } from "@/lib/blob";
@@ -76,6 +76,28 @@ function validateClosedToMatching(data: { closedToMatching: boolean; partnerNote
   return null;
 }
 
+type SlotLike = { dayOfWeek: string; startHour: number; endHour: number };
+
+function slotSetKey(slots: SlotLike[]) {
+  return slots
+    .map((s) => `${s.dayOfWeek}-${s.startHour}-${s.endHour}`)
+    .sort()
+    .join(",");
+}
+
+async function findDuplicateCourse(
+  hostSchoolId: string,
+  title: string,
+  timeSlots: SlotLike[],
+  excludeCourseId?: number
+) {
+  const existing = await getCoursesForSchool(hostSchoolId);
+  const key = slotSetKey(timeSlots);
+  return existing.some(
+    (c) => c.id !== excludeCourseId && c.title === title && slotSetKey(c.timeSlots) === key
+  );
+}
+
 export async function createCourse(formData: FormData): Promise<ActionResult> {
   const school = await requireUser();
   const parsed = readCourseFields(formData);
@@ -85,6 +107,10 @@ export async function createCourse(formData: FormData): Promise<ActionResult> {
   const closedToMatchingError = validateClosedToMatching(parsed.data);
   if (closedToMatchingError) {
     return { ok: false, error: closedToMatchingError };
+  }
+
+  if (await findDuplicateCourse(school.id, parsed.data.title, parsed.data.timeSlots)) {
+    return { ok: false, error: "已有名稱與上課時段完全相同的課程，請確認是否重複新增。" };
   }
 
   let planPdfUrl: string | null = null;
@@ -126,6 +152,12 @@ export async function updateCourse(courseId: number, formData: FormData): Promis
   const closedToMatchingError = validateClosedToMatching(parsed.data);
   if (closedToMatchingError) {
     return { ok: false, error: closedToMatchingError };
+  }
+
+  if (
+    await findDuplicateCourse(existing.hostSchoolId, parsed.data.title, parsed.data.timeSlots, courseId)
+  ) {
+    return { ok: false, error: "已有名稱與上課時段完全相同的課程，請確認是否重複新增。" };
   }
 
   let planPdfUrl = existing.planPdfUrl;
