@@ -13,8 +13,8 @@ import { Button } from "@/components/ui/button";
 const ACKNOWLEDGEMENTS = [
   { role: "指導單位", name: "前導學校計劃核心小組" },
   { role: "感謝指導", name: "臺灣師範大學 陳佩英教授" },
-  { role: "", name: "高雄市三民高中 紀雅齡主任" },
-  { role: "", name: "台北陽明高中 蔡哲銘校長" },
+  { role: "", name: "高雄市中正高級中學 紀雅齡校長" },
+  { role: "", name: "台北市立台北女子第一高級中學 蔡哲銘校長" },
   { role: "", name: "國家教育研究院 陳逸年主任" },
   { role: "", name: "台南一中 謝承霖主任" },
   { role: "", name: "前導學校核心小組成員" },
