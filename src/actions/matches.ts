@@ -31,7 +31,7 @@ export async function applyForMatch(courseId: number): Promise<ApplyMatchResult>
   }
 
   if (await findActiveMatch(courseId, applicant.id)) {
-    return { ok: false, error: "⚠️ 您已申請過此課程的媒合，且申請正在處理中或已通過！" };
+    return { ok: false, error: "⚠️ 您已申請過此課程的合作，且申請正在處理中或已通過！" };
   }
 
   if (course.closedToMatching) {
@@ -60,7 +60,7 @@ export async function applyForMatch(courseId: number): Promise<ApplyMatchResult>
     // Partial unique index violation — a concurrent request beat this one.
     const message = err instanceof Error ? err.message : String(err);
     if (message.includes("23505") || message.toLowerCase().includes("unique")) {
-      return { ok: false, error: "⚠️ 您已申請過此課程的媒合，且申請正在處理中或已通過！" };
+      return { ok: false, error: "⚠️ 您已申請過此課程的合作，且申請正在處理中或已通過！" };
     }
     throw err;
   }

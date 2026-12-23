@@ -204,7 +204,7 @@ export async function deleteCourse(courseId: number): Promise<DeleteCourseResult
 
     return {
       ok: false,
-      error: `🚫 無法刪除「${existing.title}」\n\n以下學校已送出媒合申請，請先在「配對情形」頁面處理後再刪除：`,
+      error: `🚫 無法刪除「${existing.title}」\n\n以下學校已送出合作申請，請先在「配對情形」頁面處理後再刪除：`,
       blockingSchools: blockers.map((b) => `${b.name}（${b.status === "approved" ? "已核准" : "審核中"}）`),
     };
   }
