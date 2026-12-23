@@ -52,11 +52,11 @@
 }
 
 :root {
-  /* 「匯流」配色：深河墨、河水青、匯流金、宣紙白。 */
-  --background: #f7f5f0;
-  --page-gradient: linear-gradient(180deg, #fdfcf9 0%, #f7f5f0 420px);
+  /* 「匯流」配色：首頁深藍，內頁霧白底配河水青。 */
+  --background: #f4f6f8;
+  --page-gradient: linear-gradient(180deg, #ffffff 0%, #f4f6f8 420px);
   --sidebar-gradient: none;
-  --hero-gradient: linear-gradient(160deg, #071b21 0%, #10262e 55%, #14454a 100%);
+  --hero-gradient: linear-gradient(160deg, #070f24 0%, #0a1530 50%, #1a2a52 100%);
   --foreground: #10262e;
   --card: #ffffff;
   --card-foreground: #10262e;
@@ -67,13 +67,13 @@
   --primary-hover: #084b47;
   --secondary: #ddefec;
   --secondary-foreground: #084b47;
-  --muted: #efece4;
+  --muted: #edf0f2;
   --muted-foreground: #52656b;
   --accent: #ddefec;
   --accent-foreground: #084b47;
   --destructive: #e03131;
-  --border: #e3ded2;
-  --input: #c9c2b2;
+  --border: #e1e6ea;
+  --input: #c6ced4;
   --ring: #0b6b66;
   --chart-1: #0b6b66;
   --chart-2: #0075de;
@@ -84,13 +84,13 @@
   --status-partial: #8a5200;
   --status-open: #0b6b66;
   --radius: 0.75rem;
-  --sidebar: #fbfaf6;
+  --sidebar: #fafbfc;
   --sidebar-foreground: #10262e;
   --sidebar-primary: #0b6b66;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #ddefec;
   --sidebar-accent-foreground: #084b47;
-  --sidebar-border: #e3ded2;
+  --sidebar-border: #e1e6ea;
   --sidebar-ring: #0b6b66;
 }
 
