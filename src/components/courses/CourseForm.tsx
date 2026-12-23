@@ -145,6 +145,13 @@ export function CourseForm({
     partnerNotes.forEach((note) => formData.append("partnerNotes", note));
     formData.set("closedToMatching", String(closedToMatching));
 
+    // 太大的檔案不要送出：超過伺服器上限時只會看到整頁錯誤。
+    const pdf = formData.get("planPdf");
+    if (pdf instanceof File && pdf.size > 2 * 1024 * 1024) {
+      toast.error("檔案大小不可超過 2MB。", "儲存失敗");
+      return;
+    }
+
     startTransition(async () => {
       const result = await onSubmit(formData);
       if (!result.ok) {
