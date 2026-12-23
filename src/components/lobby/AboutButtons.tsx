@@ -12,11 +12,11 @@ import { Button } from "@/components/ui/button";
 
 const ACKNOWLEDGEMENTS = [
   { role: "指導單位", name: "前導學校計劃核心小組" },
-  { role: "感謝指導", name: "臺灣師範大學 陳佩英教授" },
-  { role: "", name: "高雄市中正高級中學 紀雅齡校長" },
-  { role: "", name: "台北市立台北女子第一高級中學 蔡哲銘校長" },
+  { role: "感謝指導", name: "國立臺灣師範大學 陳佩英教授" },
+  { role: "", name: "高雄市立中正高級中學 紀雅齡校長" },
+  { role: "", name: "臺北市立第一女子高級中學 蔡哲銘校長" },
   { role: "", name: "國家教育研究院 陳逸年主任" },
-  { role: "", name: "台南一中 謝承霖主任" },
+  { role: "", name: "國立臺南第一高級中學 謝承霖主任" },
   { role: "", name: "前導學校核心小組成員" },
 ];
 
@@ -63,7 +63,7 @@ export function AboutButtons() {
             <DialogTitle>問題與建議</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-2 text-sm">
-            <p className="text-foreground">網站作者：高雄市三民高中 謝孟翔老師</p>
+            <p className="text-foreground">網站作者：高雄市政府教育局 謝孟翔</p>
             <p className="text-muted-foreground">
               聯繫：
               <a
