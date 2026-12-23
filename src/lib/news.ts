@@ -12,6 +12,15 @@ export type NewsItem = {
 export const NEWS: NewsItem[] = [
   {
     date: "2026.12.23",
+    version: "1.2.0",
+    title: "首頁與課程大廳改版",
+    items: [
+      "首頁與課程大廳分開，上方選單可隨時切換。",
+      "課程大廳預設顯示本學期，可用「學年度／學期」查看過去的課程。",
+    ],
+  },
+  {
+    date: "2026.12.23",
     version: "1.1.0",
     title: "115 學年度第二學期更新",
     items: [

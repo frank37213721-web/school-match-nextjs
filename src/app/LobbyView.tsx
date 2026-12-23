@@ -28,7 +28,7 @@ export function LobbyView({
   const currentTermKey = `${applicationTerm.academicYear}|${applicationTerm.semester}`;
   const [term, setTerm] = useState(currentTermKey);
   const [page, setPage] = useState(0);
-  const [tab, setTab] = useState<"seeking" | "closed">("seeking");
+  const [tab, setTab] = useState<"all" | "seeking" | "closed">("seeking");
 
   function toggleType(type: string) {
     setSelectedTypes((prev) => {
@@ -68,7 +68,7 @@ export function LobbyView({
   const filtered = useMemo(() => {
     const keyword = search.trim().toLowerCase();
     const result = termCourses.filter((c) => {
-      if (c.isSeeking !== (tab === "seeking")) return false;
+      if (tab !== "all" && c.isSeeking !== (tab === "seeking")) return false;
       if (day !== "全部時間" && !c.timeSlots.some((slot) => slot.dayOfWeek === day)) return false;
       if (selectedTypes.size > 0 && !selectedTypes.has(c.courseType)) return false;
       if (keyword) {
@@ -78,7 +78,9 @@ export function LobbyView({
       return true;
     });
     result.sort(
-      (a, b) => COURSE_TYPES.indexOf(a.courseType as (typeof COURSE_TYPES)[number]) -
+      (a, b) =>
+        Number(b.isSeeking) - Number(a.isSeeking) ||
+        COURSE_TYPES.indexOf(a.courseType as (typeof COURSE_TYPES)[number]) -
         COURSE_TYPES.indexOf(b.courseType as (typeof COURSE_TYPES)[number])
     );
     return result;
@@ -108,6 +110,8 @@ export function LobbyView({
           termOptions={termOptions}
           onTermChange={(v) => {
             setTerm(v);
+            // 查以前的學期時先列出全部，不然大多數課程會藏在「已額滿」分頁。
+            setTab(v === currentTermKey ? "seeking" : "all");
             setPage(0);
           }}
           day={day}
@@ -121,12 +125,13 @@ export function LobbyView({
           className="mb-5"
           value={tab}
           onValueChange={(v) => {
-            setTab(v as "seeking" | "closed");
+            setTab(v as "all" | "seeking" | "closed");
             setPage(0);
           }}
         >
           <TabsList variant="line" className="h-11 gap-5">
-            <TabsTrigger value="seeking">尚在尋求合作學校（{seekingCount}）</TabsTrigger>
+            <TabsTrigger value="all">全部（{termCourses.length}）</TabsTrigger>
+            <TabsTrigger value="seeking">徵求中（{seekingCount}）</TabsTrigger>
             <TabsTrigger value="closed">已額滿／停止徵求（{closedCount}）</TabsTrigger>
           </TabsList>
         </Tabs>
