@@ -1,6 +1,7 @@
 import { KeyRound } from "lucide-react";
 import { TopBar } from "@/components/nav/TopBar";
 import { LoginForm } from "./LoginForm";
+import { SiteVersion } from "@/components/SiteVersion";
 
 export default function LoginPage() {
   return (
@@ -14,6 +15,7 @@ export default function LoginPage() {
         <div className="card-shadow w-full rounded-lg border border-border bg-card p-8">
           <LoginForm />
         </div>
+        <SiteVersion className="mt-6" />
       </div>
     </div>
   );

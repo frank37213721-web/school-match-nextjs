@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { CurrentSchool } from "@/lib/auth";
+import { SiteVersion } from "@/components/SiteVersion";
 
 export function DashboardNav({
   school,
@@ -72,6 +73,7 @@ export function DashboardNav({
             登出
           </button>
         </form>
+        <SiteVersion className="px-6 pb-4" />
       </div>
     </aside>
   );

@@ -5,6 +5,7 @@ import { BookOpen, Inbox } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Hero } from "@/components/lobby/Hero";
+import { SiteVersion } from "@/components/SiteVersion";
 import { CourseCard } from "@/components/lobby/CourseCard";
 import { CourseFilterBar, COURSE_TYPES } from "@/components/lobby/CourseFilterBar";
 import type { LobbyCourse } from "@/db/queries/courses";
@@ -195,6 +196,7 @@ export function LobbyView({
             </div>
           </>
         )}
+        <SiteVersion className="mt-10 text-center" />
       </div>
     </div>
   );
