@@ -20,6 +20,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { ActionResult } from "@/actions/courses";
 import { searchSchoolNames } from "@/actions/schools";
+import { getApplicationTerm } from "@/lib/term";
 import { toast } from "@/lib/toast";
 
 const COURSE_TYPES = ["部定必修", "加深加廣選修", "校訂必修", "多元選修", "彈性課程"] as const;
@@ -73,6 +74,7 @@ export function CourseForm({
   );
   const isFlexible = courseType === "彈性課程";
   const [error, setError] = useState<string | null>(null);
+  const [currentTerm] = useState(() => getApplicationTerm());
   const [pending, startTransition] = useTransition();
 
   const [maxSchools, setMaxSchools] = useState(initial?.maxSchools ?? 2);
@@ -165,7 +167,7 @@ export function CourseForm({
       <div className="grid grid-cols-2 gap-4">
         <div>
           <Label className="mb-2 block">學年度</Label>
-          <Select name="academicYear" defaultValue={initial?.academicYear ?? ACADEMIC_YEARS[0]}>
+          <Select name="academicYear" defaultValue={initial?.academicYear ?? currentTerm.academicYear}>
             <SelectTrigger className="w-full">
               <SelectValue />
             </SelectTrigger>
@@ -180,7 +182,7 @@ export function CourseForm({
         </div>
         <div>
           <Label className="mb-2 block">學期</Label>
-          <Select name="semester" defaultValue={initial?.semester ?? SEMESTERS[0]}>
+          <Select name="semester" defaultValue={initial?.semester ?? currentTerm.semester}>
             <SelectTrigger className="w-full">
               <SelectValue />
             </SelectTrigger>

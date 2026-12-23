@@ -14,11 +14,13 @@ const HERO_DISMISSED_KEY = "school-match:entered-lobby";
 
 export function LobbyView({
   courses,
+  applicationTerm,
   currentSchoolId,
   isLoggedIn,
   topBar,
 }: {
   courses: LobbyCourse[];
+  applicationTerm: { academicYear: string; semester: "第一學期" | "第二學期" };
   currentSchoolId: string | null;
   isLoggedIn: boolean;
   topBar: React.ReactNode;
@@ -27,6 +29,8 @@ export function LobbyView({
   const [search, setSearch] = useState("");
   const [selectedTypes, setSelectedTypes] = useState<Set<string>>(new Set());
   const [day, setDay] = useState("全部時間");
+  const currentTermKey = `${applicationTerm.academicYear}|${applicationTerm.semester}`;
+  const [term, setTerm] = useState(currentTermKey);
   const [page, setPage] = useState(0);
   const [tab, setTab] = useState<"seeking" | "closed">("seeking");
 
@@ -52,12 +56,34 @@ export function LobbyView({
     setPage(0);
   }
 
-  const seekingCount = useMemo(() => courses.filter((c) => c.isSeeking).length, [courses]);
-  const closedCount = courses.length - seekingCount;
+  const termOptions = useMemo(() => {
+    const keys = new Set([currentTermKey]);
+    for (const c of courses) {
+      if (c.semester !== "全學年") keys.add(`${c.academicYear}|${c.semester}`);
+    }
+    // 新到舊；同學年度第二學期排在第一學期前面。
+    const rank = (key: string) => {
+      const [year, semester] = key.split("|");
+      return Number(year) * 10 + (semester === "第二學期" ? 2 : 1);
+    };
+    return [...keys].sort((a, b) => rank(b) - rank(a));
+  }, [courses, currentTermKey]);
+
+  // 「全學年」課程在該學年度的兩個學期都要顯示。
+  const termCourses = useMemo(() => {
+    if (term === "all") return courses;
+    const [year, semester] = term.split("|");
+    return courses.filter(
+      (c) => c.academicYear === year && (c.semester === semester || c.semester === "全學年")
+    );
+  }, [courses, term]);
+
+  const seekingCount = useMemo(() => termCourses.filter((c) => c.isSeeking).length, [termCourses]);
+  const closedCount = termCourses.length - seekingCount;
 
   const filtered = useMemo(() => {
     const keyword = search.trim().toLowerCase();
-    const result = courses.filter((c) => {
+    const result = termCourses.filter((c) => {
       if (c.isSeeking !== (tab === "seeking")) return false;
       if (day !== "全部時間" && !c.timeSlots.some((slot) => slot.dayOfWeek === day)) return false;
       if (selectedTypes.size > 0 && !selectedTypes.has(c.courseType)) return false;
@@ -72,7 +98,7 @@ export function LobbyView({
         COURSE_TYPES.indexOf(b.courseType as (typeof COURSE_TYPES)[number])
     );
     return result;
-  }, [courses, search, selectedTypes, day, tab]);
+  }, [termCourses, search, selectedTypes, day, tab]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const clampedPage = Math.min(page, totalPages - 1);
@@ -101,7 +127,7 @@ export function LobbyView({
         >
           <TabsList>
             <TabsTrigger value="seeking">尚在尋求合作學校（{seekingCount}）</TabsTrigger>
-            <TabsTrigger value="closed">已找到合作學校（{closedCount}）</TabsTrigger>
+            <TabsTrigger value="closed">已額滿／停止徵求（{closedCount}）</TabsTrigger>
           </TabsList>
         </Tabs>
 
@@ -113,6 +139,12 @@ export function LobbyView({
           }}
           selectedTypes={selectedTypes}
           onToggleType={toggleType}
+          term={term}
+          termOptions={termOptions}
+          onTermChange={(v) => {
+            setTerm(v);
+            setPage(0);
+          }}
           day={day}
           onDayChange={(v) => {
             setDay(v);

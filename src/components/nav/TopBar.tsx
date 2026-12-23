@@ -8,18 +8,18 @@ export async function TopBar() {
   const school = await getCurrentSchool();
 
   return (
-    <header className="sticky top-0 z-40 flex items-center justify-between border-b border-border bg-card/90 px-6 py-3.5 backdrop-blur-sm">
-      <div className="flex items-center gap-4">
+    <header className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-card/90 px-4 py-3 sm:px-6 sm:py-3.5 backdrop-blur-sm">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Link
           href="/"
-          className="flex items-center gap-2 text-sm font-semibold tracking-tight text-foreground"
+          className="flex items-center gap-2 text-sm font-semibold tracking-tight whitespace-nowrap text-foreground"
         >
           <BookOpen className="size-4" />
           跨校課程匯流平台
         </Link>
         <AboutButtons />
       </div>
-      <nav className="flex items-center gap-4 text-sm">
+      <nav className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2 text-sm whitespace-nowrap">
         {school ? (
           <>
             <span className="text-muted-foreground">{school.name}</span>

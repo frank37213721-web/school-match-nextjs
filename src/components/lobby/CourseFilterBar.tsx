@@ -6,14 +6,26 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 export const COURSE_TYPES = ["部定必修", "加深加廣選修", "校訂必修", "多元選修", "彈性課程"] as const;
 export const DAYS = ["週一", "週二", "週三", "週四", "週五", "週六"] as const;
 
+function formatTerm(key: string) {
+  if (key === "all") return "全部學期";
+  const [year, semester] = key.split("|");
+  return `${year} ${semester}`;
+}
+
 export function CourseFilterBar({
   search,
   onSearchChange,
   selectedTypes,
   onToggleType,
+  term,
+  termOptions,
+  onTermChange,
   day,
   onDayChange,
 }: {
+  term: string;
+  termOptions: string[];
+  onTermChange: (v: string) => void;
   search: string;
   onSearchChange: (v: string) => void;
   selectedTypes: Set<string>;
@@ -23,7 +35,25 @@ export function CourseFilterBar({
 }) {
   return (
     <div className="mb-6 flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label className="mb-2 block text-xs uppercase tracking-wide text-muted-foreground">
+            學年度／學期
+          </label>
+          <Select value={term} onValueChange={(v) => onTermChange(v ?? "all")}>
+            <SelectTrigger className="w-full">
+              <SelectValue>{(v: string) => formatTerm(v)}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {termOptions.map((key) => (
+                <SelectItem key={key} value={key}>
+                  {formatTerm(key)}
+                </SelectItem>
+              ))}
+              <SelectItem value="all">{formatTerm("all")}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
         <div>
           <label className="mb-2 block text-xs uppercase tracking-wide text-muted-foreground">
             🔍 搜尋課程
