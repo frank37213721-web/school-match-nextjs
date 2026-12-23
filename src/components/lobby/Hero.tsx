@@ -12,12 +12,12 @@ export function Hero({ onEnterLobby }: { onEnterLobby: () => void }) {
       <div
         aria-hidden
         className="pointer-events-none absolute -top-24 left-1/2 h-[560px] w-[560px] -translate-x-1/2 rounded-full opacity-30 blur-3xl"
-        style={{ background: "radial-gradient(closest-side, #5645d4, transparent)" }}
+        style={{ background: "radial-gradient(closest-side, #0b6b66, transparent)" }}
       />
       <div className="relative mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-medium tracking-[0.2em] text-white/70 uppercase">
         教育 × 合作 × 創新
       </div>
-      <h1 className="relative mb-5 max-w-3xl text-[clamp(2.25rem,7vw,5.5rem)] font-bold leading-[1.05] tracking-[-0.03em]">
+      <h1 className="relative mb-5 max-w-3xl font-heading text-[clamp(2.25rem,7vw,5.5rem)] font-black leading-[1.15]">
         跨校課程匯流平台
       </h1>
       <p className="relative mb-10 text-[clamp(1rem,2.5vw,1.4rem)] font-normal text-white/60">
@@ -33,7 +33,11 @@ export function Hero({ onEnterLobby }: { onEnterLobby: () => void }) {
         >
           學校帳號 Sign in / Sign Up
         </Link>
-        <Button size="lg" onClick={onEnterLobby}>
+        <Button
+          size="lg"
+          className="bg-[#e8a23a] text-[#10262e] hover:bg-[#f0b45a]"
+          onClick={onEnterLobby}
+        >
           進入課程大廳 →
         </Button>
       </div>

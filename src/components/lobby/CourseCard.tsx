@@ -19,11 +19,11 @@ import {
   Target,
   Users,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ApplyMatchDialog } from "./ApplyMatchDialog";
 import type { LobbyCourse } from "@/db/queries/courses";
 import { formatTimeSlots } from "@/lib/timeSlots";
+import { cn } from "@/lib/utils";
 
 export function CourseCard({
   course,
@@ -44,19 +44,15 @@ export function CourseCard({
 
   let statusLabel: string;
   let statusClass: string;
-  let statusDotClass: string;
   if (!course.isSeeking) {
     statusLabel = course.isFull ? "名額已滿" : "已不再徵求";
-    statusClass = "bg-status-full/10 text-status-full border-status-full";
-    statusDotClass = "bg-status-full";
+    statusClass = "bg-muted text-muted-foreground";
   } else if (filledCount > 0) {
-    statusLabel = `${filledCount}/${course.maxSchools} 所`;
-    statusClass = "bg-status-partial/10 text-status-partial border-status-partial";
-    statusDotClass = "bg-status-partial";
+    statusLabel = `剩 ${Math.max(course.maxSchools - filledCount, 0)} 校`;
+    statusClass = "bg-[#fcefd3] text-status-partial";
   } else {
-    statusLabel = `開放中 ${filledCount}/${course.maxSchools}`;
-    statusClass = "bg-status-open/10 text-status-open border-status-open";
-    statusDotClass = "bg-status-open";
+    statusLabel = `徵求 ${course.maxSchools} 校`;
+    statusClass = "bg-secondary text-secondary-foreground";
   }
 
   const requirements = [course.req1, course.req2, course.req3].filter(
@@ -64,40 +60,58 @@ export function CourseCard({
   );
 
   return (
-    <div className="card-shadow rounded-lg border border-border bg-card p-5 transition-shadow hover:shadow-elevation-3">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <span
-            className={`badge-course-${course.courseType} mb-2 inline-block rounded-sm px-2 py-0.5 text-xs font-semibold`}
-          >
-            {course.courseType}
-          </span>
-          <h3 className="truncate text-lg font-semibold tracking-tight text-foreground">{course.title}</h3>
-          <p className="mt-1 flex items-center gap-1 text-sm">
-            <School className="size-3.5 text-primary" />
-            <span className="font-semibold text-primary">{course.hostSchoolName}</span>
-            {course.hostSchoolDistrict && (
-              <span className="ml-1 text-xs text-muted-foreground">· {course.hostSchoolDistrict}</span>
-            )}
-          </p>
-          <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-            <Calendar className="size-3.5" />
-            {course.academicYear} 學年度 · {course.semester}
-          </p>
-          <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-            <Clock className="size-3.5" />
-            {formatTimeSlots(course.timeSlots)}　已配對 {course.approvedCount}{" "}
-            所　待審 {course.pendingCount} 所
-          </p>
-        </div>
-        <Badge variant="outline" className={`${statusClass} gap-1.5`}>
-          <span className={`size-1.5 rounded-full ${statusDotClass}`} />
+    <div className="card-shadow rounded-xl border border-border bg-card p-5 transition-shadow hover:shadow-elevation-3 sm:p-6">
+      <div className="flex items-center justify-between gap-3">
+        <span
+          className={`badge-course-${course.courseType} inline-block rounded-sm px-2 py-0.5 text-xs font-semibold`}
+        >
+          {course.courseType}
+        </span>
+        <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold ${statusClass}`}>
           {statusLabel}
-        </Badge>
+        </span>
       </div>
 
-      <div className="mt-4 flex items-center justify-between">
-        <Button variant="secondary" size="sm" onClick={() => setExpanded((v) => !v)}>
+      <h3 className="mt-3 font-heading text-xl leading-snug font-black text-foreground">{course.title}</h3>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {course.hostSchoolName}
+        {course.hostSchoolDistrict && ` · ${course.hostSchoolDistrict}`}
+      </p>
+
+      <div className="mt-3 space-y-1 text-sm">
+        <p className="flex items-start gap-1.5">
+          <Clock className="mt-0.5 size-3.5 shrink-0 text-primary" />
+          {formatTimeSlots(course.timeSlots)}
+        </p>
+        <p className="flex items-start gap-1.5 text-muted-foreground">
+          <Calendar className="mt-0.5 size-3.5 shrink-0" />
+          {course.academicYear} 學年度 · {course.semester}
+          {course.applicationDeadline && ` · ${course.applicationDeadline} 截止`}
+        </p>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-4 text-sm text-muted-foreground">
+        {course.maxSchools > 0 && course.maxSchools <= 12 && (
+          <span className="flex gap-1" aria-hidden>
+            {Array.from({ length: course.maxSchools }, (_, i) => (
+              <span
+                key={i}
+                className={cn(
+                  "size-2.5 rounded-full border-2",
+                  course.isSeeking ? "border-primary" : "border-muted-foreground",
+                  i < filledCount && (course.isSeeking ? "bg-primary" : "bg-muted-foreground")
+                )}
+              />
+            ))}
+          </span>
+        )}
+        <span>
+          合作上限 {course.maxSchools} 所 · 已配對 {course.approvedCount} 所 · 待審 {course.pendingCount} 所
+        </span>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <Button variant="ghost" size="sm" onClick={() => setExpanded((v) => !v)}>
           {expanded ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
           {expanded ? "收起" : "詳情"}
         </Button>
@@ -108,7 +122,7 @@ export function CourseCard({
             此為您開設的課程，無法申請配對。
           </p>
         ) : isLoggedIn ? (
-          <Button size="sm" disabled={!course.isSeeking} onClick={() => setApplyOpen(true)}>
+          <Button size="lg" disabled={!course.isSeeking} onClick={() => setApplyOpen(true)}>
             {!course.isSeeking ? (
               <>
                 <Ban className="size-4" />
@@ -119,7 +133,7 @@ export function CourseCard({
             )}
           </Button>
         ) : (
-          <Button size="sm" variant="secondary" onClick={() => router.push("/login")}>
+          <Button size="lg" variant="outline" onClick={() => router.push("/login")}>
             登入後申請配對
           </Button>
         )}

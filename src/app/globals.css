@@ -9,7 +9,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-noto-sans-tc), var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-noto-serif-tc), serif;
   --color-status-full: var(--status-full);
   --color-status-partial: var(--status-partial);
   --color-status-open: var(--status-open);
@@ -52,47 +52,46 @@
 }
 
 :root {
-  /* Notion-inspired editorial system: purple primary CTA, deep navy hero,
-     white canvas cards on a neutral surface, hairline borders. */
-  --background: #f7f7fb;
-  --page-gradient: linear-gradient(180deg, #ffffff 0%, #f7f7fb 420px);
+  /* 「匯流」配色：深河墨、河水青、匯流金、宣紙白。 */
+  --background: #f7f5f0;
+  --page-gradient: linear-gradient(180deg, #fdfcf9 0%, #f7f5f0 420px);
   --sidebar-gradient: none;
-  --hero-gradient: linear-gradient(160deg, #070f24 0%, #0a1530 50%, #1a2a52 100%);
-  --foreground: #16192a;
+  --hero-gradient: linear-gradient(160deg, #071b21 0%, #10262e 55%, #14454a 100%);
+  --foreground: #10262e;
   --card: #ffffff;
-  --card-foreground: #16192a;
+  --card-foreground: #10262e;
   --popover: #ffffff;
-  --popover-foreground: #16192a;
-  --primary: #5645d4;
+  --popover-foreground: #10262e;
+  --primary: #0b6b66;
   --primary-foreground: #ffffff;
-  --primary-hover: #4534b3;
-  --secondary: #eeecfb;
-  --secondary-foreground: #3a2a99;
-  --muted: #f2f2f6;
-  --muted-foreground: #66697a;
-  --accent: #eeecfb;
-  --accent-foreground: #3a2a99;
+  --primary-hover: #084b47;
+  --secondary: #ddefec;
+  --secondary-foreground: #084b47;
+  --muted: #efece4;
+  --muted-foreground: #52656b;
+  --accent: #ddefec;
+  --accent-foreground: #084b47;
   --destructive: #e03131;
-  --border: #e3e3ea;
-  --input: #dcdce6;
-  --ring: #5645d4;
-  --chart-1: #5645d4;
+  --border: #e3ded2;
+  --input: #c9c2b2;
+  --ring: #0b6b66;
+  --chart-1: #0b6b66;
   --chart-2: #0075de;
   --chart-3: #2a9d99;
   --chart-4: #dd5b00;
   --chart-5: #a4a097;
-  --status-full: #e03131;
-  --status-partial: #dd5b00;
-  --status-open: #1aae39;
+  --status-full: #b42318;
+  --status-partial: #8a5200;
+  --status-open: #0b6b66;
   --radius: 0.75rem;
-  --sidebar: #fafaf9;
-  --sidebar-foreground: #16192a;
-  --sidebar-primary: #5645d4;
+  --sidebar: #fbfaf6;
+  --sidebar-foreground: #10262e;
+  --sidebar-primary: #0b6b66;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eeecfb;
-  --sidebar-accent-foreground: #3a2a99;
-  --sidebar-border: #e3e3ea;
-  --sidebar-ring: #5645d4;
+  --sidebar-accent: #ddefec;
+  --sidebar-accent-foreground: #084b47;
+  --sidebar-border: #e3ded2;
+  --sidebar-ring: #0b6b66;
 }
 
 @layer base {
@@ -134,7 +133,7 @@
   }
 
   .page-heading {
-    @apply text-2xl font-semibold tracking-tight text-foreground;
+    @apply font-heading text-2xl font-black text-foreground;
   }
 
   /* Course-type tag chips — soft pastel tints, Notion database-property style. */

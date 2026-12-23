@@ -12,9 +12,9 @@ export async function TopBar() {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Link
           href="/"
-          className="flex items-center gap-2 text-sm font-semibold tracking-tight whitespace-nowrap text-foreground"
+          className="flex items-center gap-2 font-heading text-base font-black whitespace-nowrap text-foreground"
         >
-          <BookOpen className="size-4" />
+          <BookOpen className="size-4 text-primary" />
           跨校課程匯流平台
         </Link>
         <AboutButtons />
