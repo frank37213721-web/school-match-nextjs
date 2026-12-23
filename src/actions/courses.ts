@@ -134,7 +134,7 @@ export async function createCourse(formData: FormData): Promise<ActionResult> {
     .returning({ id: courses.id });
   await db.insert(courseTimeSlots).values(timeSlots.map((slot) => ({ courseId: inserted.id, ...slot })));
 
-  revalidatePath("/");
+  revalidatePath("/lobby");
   revalidatePath("/dashboard/courses");
   revalidatePath("/dashboard/courses/manage");
   return { ok: true };
@@ -179,7 +179,7 @@ export async function updateCourse(courseId: number, formData: FormData): Promis
   await db.delete(courseTimeSlots).where(eq(courseTimeSlots.courseId, courseId));
   await db.insert(courseTimeSlots).values(timeSlots.map((slot) => ({ courseId, ...slot })));
 
-  revalidatePath("/");
+  revalidatePath("/lobby");
   revalidatePath("/dashboard/courses");
   revalidatePath("/dashboard/courses/manage");
   return { ok: true };
@@ -212,7 +212,7 @@ export async function deleteCourse(courseId: number): Promise<DeleteCourseResult
   if (existing.planPdfUrl) await deleteCoursePlanPdf(existing.planPdfUrl);
   await db.delete(courses).where(eq(courses.id, courseId));
 
-  revalidatePath("/");
+  revalidatePath("/lobby");
   revalidatePath("/dashboard/courses");
   revalidatePath("/dashboard/courses/manage");
   return { ok: true };

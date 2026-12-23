@@ -1,32 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { BookOpen, Inbox } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Hero } from "@/components/lobby/Hero";
 import { SiteVersion } from "@/components/SiteVersion";
 import { CourseCard } from "@/components/lobby/CourseCard";
 import { CourseFilterBar, COURSE_TYPES } from "@/components/lobby/CourseFilterBar";
 import type { LobbyCourse } from "@/db/queries/courses";
 
-const PAGE_SIZE = 5;
-const HERO_DISMISSED_KEY = "school-match:entered-lobby";
+const PAGE_SIZE = 6;
 
 export function LobbyView({
   courses,
   applicationTerm,
   currentSchoolId,
   isLoggedIn,
-  topBar,
 }: {
   courses: LobbyCourse[];
   applicationTerm: { academicYear: string; semester: "第一學期" | "第二學期" };
   currentSchoolId: string | null;
   isLoggedIn: boolean;
-  topBar: React.ReactNode;
 }) {
-  const [showHero, setShowHero] = useState(true);
   const [search, setSearch] = useState("");
   const [selectedTypes, setSelectedTypes] = useState<Set<string>>(new Set());
   const [day, setDay] = useState("全部時間");
@@ -34,18 +29,6 @@ export function LobbyView({
   const [term, setTerm] = useState(currentTermKey);
   const [page, setPage] = useState(0);
   const [tab, setTab] = useState<"seeking" | "closed">("seeking");
-
-  useEffect(() => {
-    // Default to showing the hero for SSR/hydration consistency, then sync
-    // from sessionStorage once mounted (can't read storage during SSR).
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setShowHero(sessionStorage.getItem(HERO_DISMISSED_KEY) !== "1");
-  }, []);
-
-  function enterLobby() {
-    sessionStorage.setItem(HERO_DISMISSED_KEY, "1");
-    setShowHero(false);
-  }
 
   function toggleType(type: string) {
     setSelectedTypes((prev) => {
@@ -105,32 +88,13 @@ export function LobbyView({
   const clampedPage = Math.min(page, totalPages - 1);
   const pageItems = filtered.slice(clampedPage * PAGE_SIZE, clampedPage * PAGE_SIZE + PAGE_SIZE);
 
-  if (showHero) {
-    return <Hero onEnterLobby={enterLobby} />;
-  }
-
   return (
     <div>
-      {topBar}
-      <div className="mx-auto max-w-4xl px-6 py-10">
+      <main className="mx-auto max-w-6xl px-6 py-10">
         <h1 className="mb-6 flex items-center gap-2 page-heading">
           <BookOpen className="size-6 text-primary" />
           課程大廳
         </h1>
-
-        <Tabs
-          className="mb-4"
-          value={tab}
-          onValueChange={(v) => {
-            setTab(v as "seeking" | "closed");
-            setPage(0);
-          }}
-        >
-          <TabsList>
-            <TabsTrigger value="seeking">尚在尋求合作學校（{seekingCount}）</TabsTrigger>
-            <TabsTrigger value="closed">已額滿／停止徵求（{closedCount}）</TabsTrigger>
-          </TabsList>
-        </Tabs>
 
         <CourseFilterBar
           search={search}
@@ -153,6 +117,20 @@ export function LobbyView({
           }}
         />
 
+        <Tabs
+          className="mb-5"
+          value={tab}
+          onValueChange={(v) => {
+            setTab(v as "seeking" | "closed");
+            setPage(0);
+          }}
+        >
+          <TabsList variant="line" className="h-11 gap-5">
+            <TabsTrigger value="seeking">尚在尋求合作學校（{seekingCount}）</TabsTrigger>
+            <TabsTrigger value="closed">已額滿／停止徵求（{closedCount}）</TabsTrigger>
+          </TabsList>
+        </Tabs>
+
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border py-16 text-center">
             <Inbox className="size-8 text-muted-foreground" />
@@ -163,7 +141,7 @@ export function LobbyView({
             <p className="mb-4 text-sm text-muted-foreground">
               共 <strong>{filtered.length}</strong> 門課程　第 {clampedPage + 1} / {totalPages} 頁
             </p>
-            <div className="flex flex-col gap-4">
+            <div className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
               {pageItems.map((course) => (
                 <CourseCard
                   key={course.id}
@@ -197,7 +175,7 @@ export function LobbyView({
           </>
         )}
         <SiteVersion className="mt-10 text-center" />
-      </div>
+      </main>
     </div>
   );
 }

@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -33,9 +36,23 @@ export function CourseFilterBar({
   day: string;
   onDayChange: (v: string) => void;
 }) {
+  // 手機上先收起「時間」和「種類」，讓課程早點出現。
+  const [open, setOpen] = useState(false);
+  const activeCount = (day !== "全部時間" ? 1 : 0) + (selectedTypes.size > 0 ? 1 : 0);
+
   return (
     <div className="mb-6 flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-[2fr_1fr_1fr]">
+        <div className="col-span-2 md:col-span-1">
+          <label className="mb-2 block text-xs uppercase tracking-wide text-muted-foreground">
+            搜尋課程
+          </label>
+          <Input
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="課程名稱或關鍵字"
+          />
+        </div>
         <div>
           <label className="mb-2 block text-xs uppercase tracking-wide text-muted-foreground">
             學年度／學期
@@ -54,17 +71,13 @@ export function CourseFilterBar({
             </SelectContent>
           </Select>
         </div>
-        <div>
-          <label className="mb-2 block text-xs uppercase tracking-wide text-muted-foreground">
-            🔍 搜尋課程
-          </label>
-          <Input
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="課程名稱或關鍵字"
-          />
+        <div className="flex items-end md:hidden">
+          <Button variant="outline" className="h-8 w-full" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+            <SlidersHorizontal className="size-4" />
+            篩選{activeCount > 0 && `（${activeCount}）`}
+          </Button>
         </div>
-        <div>
+        <div className={open ? "" : "hidden md:block"}>
           <label className="mb-2 block text-xs uppercase tracking-wide text-muted-foreground">
             開課時間
           </label>
@@ -82,7 +95,7 @@ export function CourseFilterBar({
             </SelectContent>
           </Select>
         </div>
-        <div>
+        <div className={`col-span-2 md:col-span-3 ${open ? "" : "hidden md:block"}`}>
           <label className="mb-2 block text-xs uppercase tracking-wide text-muted-foreground">
             課程種類
           </label>

@@ -4,7 +4,7 @@ import { getCurrentSchool } from "@/lib/auth";
 import { buttonVariants } from "@/components/ui/button";
 import { AboutButtons } from "@/components/lobby/AboutButtons";
 
-export async function TopBar() {
+export async function TopBar({ active }: { active?: "home" | "lobby" }) {
   const school = await getCurrentSchool();
 
   return (
@@ -17,6 +17,27 @@ export async function TopBar() {
           <BookOpen className="size-4 text-primary" />
           跨校課程匯流平台
         </Link>
+        <div className="flex gap-4 text-sm">
+          {(
+            [
+              ["home", "/", "首頁"],
+              ["lobby", "/lobby", "課程大廳"],
+            ] as const
+          ).map(([key, href, label]) => (
+            <Link
+              key={key}
+              href={href}
+              aria-current={active === key ? "page" : undefined}
+              className={`border-b-2 py-1.5 whitespace-nowrap ${
+                active === key
+                  ? "border-primary font-bold text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
         <AboutButtons />
       </div>
       <nav className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2 text-sm whitespace-nowrap">

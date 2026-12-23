@@ -49,7 +49,7 @@ export async function deleteSchoolCascade(schoolId: string): Promise<DeleteSchoo
   }
 
   revalidatePath("/admin");
-  revalidatePath("/");
+  revalidatePath("/lobby");
   return {
     ok: true,
     warning: error

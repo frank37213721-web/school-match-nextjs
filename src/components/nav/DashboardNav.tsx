@@ -20,7 +20,7 @@ export function DashboardNav({
   pendingMatchesCount: number;
 }) {
   const links = [
-    { href: "/", label: "課程大廳", icon: Home },
+    { href: "/lobby", label: "課程大廳", icon: Home },
     { href: "/dashboard/courses", label: "本校開課課程", icon: BookOpen },
     { href: "/dashboard/courses/manage", label: "新增/修改課程", icon: PencilLine },
     { href: "/dashboard/matches", label: "配對情形", icon: Handshake, badge: pendingMatchesCount },

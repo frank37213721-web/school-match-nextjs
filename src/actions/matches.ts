@@ -78,7 +78,7 @@ export async function applyForMatch(courseId: number): Promise<ApplyMatchResult>
       .where(eq(matches.id, insertedId));
   }
 
-  revalidatePath("/");
+  revalidatePath("/lobby");
   revalidatePath("/dashboard/matches");
 
   if (failedRecipients.length > 0) {
@@ -126,7 +126,7 @@ export async function approveMatch(matchId: number): Promise<MatchDecisionResult
     applicantSchool
   );
 
-  revalidatePath("/");
+  revalidatePath("/lobby");
   revalidatePath("/dashboard/matches");
   return { ok: true };
 }
@@ -157,7 +157,7 @@ export async function rejectMatch(matchId: number): Promise<MatchDecisionResult>
     applicantSchool.registrantEmail
   );
 
-  revalidatePath("/");
+  revalidatePath("/lobby");
   revalidatePath("/dashboard/matches");
   return { ok: true };
 }
